@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Title>ZiTools</Title>
+    <Description>RimWorld mod</Description>
+    <Company>MaxZiCode</Company>
+    <Product>ZiTools</Product>
+    <Copyright>Copyright ©  2025</Copyright>
+    <AssemblyVersion>1.10.0.0</AssemblyVersion>
+    <FileVersion>1.10.0.0</FileVersion>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.*" />
+    <PackageReference Include="Lib.Harmony" Version="3.*-*" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+</Project>
