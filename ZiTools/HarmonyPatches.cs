@@ -31,7 +31,7 @@ namespace ZiTools
 
         public static void Postfix(WidgetRow row, bool worldView)
         {
-            if (worldView)
+            if (worldView || ZiToolsMod.Settings.replaceVanillaSearch)
                 return;
 
             bool isSelected = Find.WindowStack.IsOpen<ObjectSeeker_Window>();
@@ -105,7 +105,8 @@ namespace ZiTools
 
         public static bool DisplayOldSearchIcon()
         {
-            return !ZiToolsMod.Settings.hideOldMapSearchIcon;
+            // The vanilla button opens our window when replaceVanillaSearch is on
+            return ZiToolsMod.Settings.replaceVanillaSearch || !ZiToolsMod.Settings.hideOldMapSearchIcon;
         }
     }
 
@@ -115,6 +116,24 @@ namespace ZiTools
         public static void Postfix()
         {
             ObjectsDatabase.ClearUpdateAction();
+        }
+    }
+
+    [HarmonyPatch(typeof(WindowStack), nameof(WindowStack.Add))]
+    public static class Patch_WindowStack_Add
+    {
+        public static bool Prefix(Window window)
+        {
+            if (!ZiToolsMod.Settings.replaceVanillaSearch)
+                return true;
+
+            if (window is Dialog_MapSearch)
+            {
+                ObjectSeeker_Window.DrawWindow();
+                return false;
+            }
+
+            return true;
         }
     }
 }
