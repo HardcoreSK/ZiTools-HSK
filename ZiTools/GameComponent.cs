@@ -1,37 +1,62 @@
-﻿using Verse;
+﻿using System.Collections.Generic;
+using System.Linq;
+using Verse;
 
-namespace ZiTools
+namespace ZiTools;
+
+public class ZiTools_GameComponent : GameComponent
 {
-	public class ZiTools_GameComponent : GameComponent
-	{
-		private bool _isFirtsLaunch = true; //need to avoid an error when the game not found a data for loading
+    private readonly HashSet<ObjectKey> favourites = [];
 
-		public ZiTools_GameComponent(Game g) : base()
-		{
-			ObjectsDatabase = new ObjectsDatabase();
-		}
+    public ZiTools_GameComponent(Game game)
+    {
+    }
 
-		public ObjectsDatabase ObjectsDatabase { get; private set; }
+    public IReadOnlyCollection<ObjectKey> Favourites => favourites;
 
-		public override void ExposeData()
-		{
-#if DEBUG
-			Log.Message("Exposing " + Scribe.mode.ToStringSafe()); 
-#endif
-			base.ExposeData();
-			if (Scribe.mode == LoadSaveMode.Saving || Scribe.mode == LoadSaveMode.LoadingVars)
-			{
-				if (Scribe.mode == LoadSaveMode.Saving)
-					_isFirtsLaunch = false;
-				Scribe_Values.Look(ref _isFirtsLaunch, "ZiT_isFirtsLaunch", true);
-				if (!_isFirtsLaunch)
-					ObjectsDatabase.ExposeData();
-			}
-#if DEBUG
-            Log.Message("Exposing finished!");
-#endif
-		}
+    public bool IsFavourite(ObjectKey key) => favourites.Contains(key);
 
-		public static ObjectsDatabase GetObjectsDatabase() => Current.Game.GetComponent<ZiTools_GameComponent>().ObjectsDatabase;
-	}
+    public void ToggleFavourite(ObjectKey key)
+    {
+        if (!favourites.Remove(key))
+            favourites.Add(key);
+    }
+
+    public override void ExposeData()
+    {
+        var savedKeys = favourites.Select(key => new SavedKey(key)).ToList();
+        Scribe_Collections.Look(ref savedKeys, "favourites", LookMode.Deep);
+        if (Scribe.mode != LoadSaveMode.LoadingVars)
+            return;
+
+        favourites.Clear();
+        favourites.UnionWith((savedKeys ?? []).Select(saved => saved.Key).Where(key => key.Def != null));
+    }
+
+    private sealed class SavedKey : IExposable
+    {
+        private ThingDef thing;
+        private ThingDef stuff;
+        private TerrainDef terrain;
+
+        public SavedKey()
+        {
+        }
+
+        public SavedKey(ObjectKey key)
+        {
+            thing = key.Def as ThingDef;
+            stuff = key.Stuff;
+            terrain = key.Def as TerrainDef;
+        }
+
+        public ObjectKey Key => thing != null ? new ObjectKey(thing, stuff) : new ObjectKey(terrain);
+
+        public void ExposeData()
+        {
+            Scribe_Defs.Look(ref thing, "thing");
+            Scribe_Defs.Look(ref stuff, "stuff");
+            Scribe_Defs.Look(ref terrain, "terrain");
+        }
+    }
 }

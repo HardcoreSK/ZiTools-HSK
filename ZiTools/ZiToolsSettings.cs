@@ -1,23 +1,44 @@
-﻿using Verse;
+﻿using UnityEngine;
+using Verse;
 
-namespace ZiTools
+namespace ZiTools;
+
+public class ZiToolsSettings : ModSettings
 {
-    public class ZiToolsSettings : ModSettings
-    {
-        public bool replaceVanillaSearch = true;
-        public bool hideOldMapSearchIcon = true;
-        public bool showArrowsToSelectedObject = true;
-        public int maxArrowsInScreen = 100;
-        public bool arrowsOffscreenOnly = true;
+    private const int DefaultMaxArrows = 100;
+    private const float MaxArrowsLimit = 500f;
 
-        public override void ExposeData()
+    public bool replaceVanillaSearch = true;
+    public bool showArrowsToSelectedObject = true;
+    public bool arrowsOffscreenOnly = true;
+    public int maxArrowsInScreen = DefaultMaxArrows;
+
+    public override void ExposeData()
+    {
+        base.ExposeData();
+        Scribe_Values.Look(ref replaceVanillaSearch, "replaceVanillaSearch", defaultValue: true);
+        Scribe_Values.Look(ref showArrowsToSelectedObject, "ShowArrowsToSelectedObject", defaultValue: true);
+        Scribe_Values.Look(ref arrowsOffscreenOnly, "ArrowsOffscreenOnly", defaultValue: true);
+        Scribe_Values.Look(ref maxArrowsInScreen, "MaxArrowsInScreen", DefaultMaxArrows);
+    }
+
+    public void DrawControls(Rect rect)
+    {
+        var listing = new Listing_Standard();
+        listing.Begin(rect);
+        listing.CheckboxLabeled("ZiT_ReplaceVanillaSearch".Translate(), ref replaceVanillaSearch, "ZiT_ReplaceVanillaSearchTip".Translate());
+        listing.CheckboxLabeled("ZiT_ShowArrows".Translate(), ref showArrowsToSelectedObject);
+        if (showArrowsToSelectedObject)
         {
-            base.ExposeData();
-            Scribe_Values.Look(ref replaceVanillaSearch, "replaceVanillaSearch", true);
-            Scribe_Values.Look(ref hideOldMapSearchIcon, "HideOldMapSearchIcon", true);
-            Scribe_Values.Look(ref showArrowsToSelectedObject, "ShowArrowsToSelectedObject", true);
-            Scribe_Values.Look(ref maxArrowsInScreen, "MaxArrowsInScreen", 100);
-            Scribe_Values.Look(ref arrowsOffscreenOnly, "ArrowsOffscreenOnly", true);
+            listing.CheckboxLabeled("ZiT_ArrowsOffscreenOnly".Translate(), ref arrowsOffscreenOnly);
+            maxArrowsInScreen = Mathf.RoundToInt(listing.SliderLabeled(
+                "ZiT_MaxArrows".Translate(maxArrowsInScreen),
+                maxArrowsInScreen,
+                min: 1f,
+                max: MaxArrowsLimit,
+                tooltip: "ZiT_MaxArrowsTip".Translate()));
         }
+
+        listing.End();
     }
 }
