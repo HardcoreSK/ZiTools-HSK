@@ -13,7 +13,7 @@ namespace ZiTools
             Settings = GetSettings<ZiToolsSettings>();
             
             var harmony = new Harmony("rimworld.maxzicode.zitools.mainconstructor");
-            harmony.PatchAll();
+            harmony.PatchAll(typeof(ZiToolsMod).Assembly);
         }
 
         public override string SettingsCategory()

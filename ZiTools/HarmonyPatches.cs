@@ -48,7 +48,6 @@ namespace ZiTools
     }
 
     [HarmonyPatch(typeof(PlaySettings), "DoMapControls")]
-    [HarmonyDebug]
     public static class Patch_DoMapControls
     {
         // Remove old search icon from map controls
